@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#151A22">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Task Hub">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<script src="config.js"></script>
+<title>Task Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
+<style>
+:root{--ink:#1B1F24;--mute:#5B6370;--line:#E3E6EA;--line2:#EEF0F3;--bg:#F5F6F8;--card:#fff;--accent:#2F55E4;--side:#151A22;--green:#1E7A55;--red:#A1260D}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:'IBM Plex Sans Thai',system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:#2448C9}
+.app{display:flex;min-height:100%}
+.side{width:240px;flex:none;background:var(--side);color:#fff;padding:20px 14px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{white-space:nowrap;display:flex;align-items:center;gap:10px;padding:4px 8px 18px;font-size:18px;font-weight:700}
+.logo{width:32px;height:32px;border-radius:8px;background:#3D63F0;display:flex;align-items:center;justify-content:center}
+.nav{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;color:#C9CED6;background:none;border:0;text-align:left;width:100%;font-size:14px}
+.nav:hover{background:#1D2430;color:#fff}
+.nav.on{background:#232B37;color:#fff;font-weight:600}
+.nav .n{margin-left:auto;background:#3D63F0;color:#fff;border-radius:999px;padding:0 8px;font-size:12px}
+.side h3{font-size:11px;color:#8A93A0;padding:16px 12px 6px;margin:0;font-weight:500;letter-spacing:.04em}
+.conn{margin-top:auto;padding:12px;border-radius:10px;background:#1D2430;font-size:12px;color:#B7BEC8;display:flex;flex-direction:column;gap:4px}
+.conn b{color:#fff;display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:#34C27A;display:inline-block}
+main{flex:1;min-width:0;padding:26px 30px 48px;display:flex;flex-direction:column;gap:18px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.top .tt{flex:1 1 240px}
+h1{margin:0;font-size:25px}
+.sub{color:var(--mute);font-size:13px}
+.search{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #DDE1E6;border-radius:10px;padding:0 12px;height:42px;flex:0 1 280px}
+.search input{border:0;outline:0;width:100%;background:transparent}
+.btn{height:40px;padding:0 14px;border-radius:9px;border:1px solid #DDE1E6;background:#fff;font-size:13px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:#B7BEC8}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn.ok{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
+.btn.warn{background:#A35C00;border-color:#A35C00;color:#fff;font-weight:600}
+.btn.danger{color:var(--red)}
+.btn.sm{height:34px;padding:0 10px}
+.btn:disabled{opacity:.5;cursor:default}
+select.btn{padding-right:8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px;text-align:left}
+.kpi div:first-child{font-size:13px;color:var(--mute)}
+.kpi div:last-child{font-size:28px;font-weight:700}
+button.kpi:hover{border-color:#B7BEC8}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:flex;background:#E9ECF0;border-radius:8px;padding:3px}
+.seg button{height:32px;padding:0 12px;border:0;border-radius:6px;background:transparent;font-size:13px}
+.seg button.on{background:#fff;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px}
+.scroll{overflow-x:auto}
+table.t{width:100%;min-width:1080px;border-collapse:separate;border-spacing:0}
+.t th{text-align:left;font-size:12px;font-weight:600;color:var(--mute);padding:10px 12px;border-bottom:1px solid var(--line);background:#FAFBFC}
+.t td,.t tbody th{padding:11px 12px;border-bottom:1px solid var(--line2);vertical-align:middle;font-weight:400;text-align:left;font-size:14px;background:#fff}
+.t tbody tr{cursor:pointer}
+.t tbody tr:hover td,.t tbody tr:hover th{background:#FAFBFD}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+.t tr.isdone .ttl{color:var(--mute);text-decoration:line-through}
+.ttl{font-weight:600;background:none;border:0;padding:0;text-align:left;font-size:14px}
+.small{font-size:12px;color:var(--mute)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.tag{display:inline-block;padding:1px 8px;border-radius:6px;font-size:12px;background:#EEF0F3;color:#4A5260}
+.per{display:inline-block;padding:1px 8px;border-radius:6px;font-size:12px;font-weight:600;background:#E8F1EC;color:#1E6B48;border:1px solid #BFDCCB;white-space:nowrap}
+.tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;align-items:center}
+.av{display:inline-flex;width:28px;height:28px;border-radius:50%;align-items:center;justify-content:center;font-size:11.5px;font-weight:600;color:#fff;border:2px solid #fff;margin-left:-6px;flex:none}
+.avs{display:flex;padding-left:6px}
+.bar{height:6px;border-radius:3px;background:#E6E9ED;overflow:hidden;width:70px;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--accent)}
+.ck{width:30px;height:30px;border-radius:50%;border:2px solid #C3C9D1;background:#fff;display:flex;align-items:center;justify-content:center;padding:0}
+.ck svg{opacity:0}
+.ck:hover{border-color:var(--green)}
+.ck:hover svg{opacity:.5}
+.ck.on{background:var(--green);border-color:var(--green)}
+.ck.on svg{opacity:1}
+.late{color:var(--red);font-weight:600}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+.panel{padding:18px;display:flex;flex-direction:column;gap:10px}
+.panel h2{margin:0;font-size:16px}
+.li{display:flex;align-items:center;gap:12px;padding-top:10px;border-top:1px solid var(--line2)}
+.li .grow{flex:1;min-width:0}
+.li .b{font-weight:600}
+.empty{padding:30px;text-align:center;color:var(--mute)}
+.datebox{width:50px;text-align:center;font-size:12px;color:var(--mute)}
+.datebox b{display:block;font-size:20px;color:var(--ink)}
+/* timeline */
+.gantt{min-width:980px;position:relative}
+.grow-row{display:grid;grid-template-columns:290px 1fr;border-bottom:1px solid var(--line2);min-height:50px}
+.glab{padding:8px 14px;display:flex;align-items:center;gap:10px;border-right:1px solid var(--line);font-size:13.5px;min-width:0}
+.glab .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:none;border:0;padding:0;text-align:left;font-weight:500}
+.trk{position:relative;background:repeating-linear-gradient(to right,transparent 0,transparent calc(25% - 1px),#EEF0F3 calc(25% - 1px),#EEF0F3 25%)}
+.gb{position:absolute;top:11px;height:28px;border-radius:7px;color:#fff;font-size:12px;font-weight:600;display:flex;align-items:center;padding:0 9px;white-space:nowrap;overflow:hidden;border:0;min-width:10px}
+.glab .av,.act .av{margin-left:0}
+.gl{position:absolute;top:16px;font-size:12px;color:#3A414C;white-space:nowrap;pointer-events:none}
+.gb.wait{background:#fff!important;color:#8A4B00;border:2px dashed #A35C00}
+.gb.dn{opacity:.45}
+.ggrp{padding:9px 14px;font-size:13px;font-weight:700;background:#F7F8FA;border-bottom:1px solid var(--line);color:#3A414C}
+.today{position:absolute;top:0;bottom:0;width:2px;background:#D9472B;z-index:2;pointer-events:none}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:#3A414C}
+.legend span{display:flex;align-items:center;gap:6px}
+.sw{width:18px;height:10px;border-radius:3px;display:inline-block}
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(15,20,28,.35);z-index:20}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(760px,100%);background:var(--bg);z-index:21;display:flex;flex-direction:column;box-shadow:-8px 0 30px rgba(0,0,0,.15)}
+.dhead{padding:16px 22px;background:#fff;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.dbody{padding:18px 22px 40px;overflow-y:auto;display:flex;flex-direction:column;gap:16px}
+.ttlin{font-size:21px;font-weight:700;border:1px solid transparent;border-radius:8px;padding:4px 8px;margin:0 -8px;width:calc(100% + 16px);background:transparent}
+.ttlin:hover,.ttlin:focus{border-color:#DDE1E6;background:#fff;outline:0}
+.sec{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.sec h3{margin:0;font-size:15px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+.fld{display:flex;flex-direction:column;gap:5px;min-width:0}
+.fld>label,.lbl{font-size:12px;font-weight:600;color:var(--mute)}
+.in{height:40px;border:1px solid #DDE1E6;border-radius:8px;padding:0 10px;background:#fff;width:100%;min-width:0}
+textarea.in{height:auto;padding:8px 10px;resize:vertical;line-height:1.6}
+.in:focus{outline:2px solid #BFD0FF;border-color:var(--accent)}
+.pris{display:flex;gap:6px}
+.pris button{flex:1;height:40px;border-radius:8px;border:1px solid #DDE1E6;background:#fff;font-weight:600;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px 0 4px;border-radius:999px;border:1px solid #DDE1E6;background:#fff;font-size:13px}
+.chip.on{background:#EAF0FF;border-color:#9DB3F5;font-weight:600}
+.chip .av{width:24px;height:24px;margin:0;border:0;font-size:10px}
+.ckl{display:flex;align-items:center;gap:10px;padding:4px 0}
+.ckl input[type=checkbox]{width:18px;height:18px}
+.ckl .x{margin-left:auto;border:0;background:none;color:var(--mute);font-size:18px;width:32px;height:32px}
+.ckl.d span{text-decoration:line-through;color:var(--mute)}
+.act{display:flex;gap:10px;font-size:13.5px;line-height:1.5}
+.fu{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid #E9C48F;background:#FFFBF4}
+.fu.rec{border-color:var(--line);background:#FAFBFC;color:var(--mute)}
+.fu .grow{flex:1 1 240px}
+.hint{font-size:12px;color:var(--mute);line-height:1.6}
+.banner{background:#FFF4DD;border:1px solid #F0D29A;color:#6B4300;padding:10px 14px;border-radius:10px;font-size:13px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#151A22;color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+#toast.show{opacity:1}
+#toast.err{background:#A1260D}
+.loading{padding:60px;text-align:center;color:var(--mute)}
+@media (display-mode:standalone){ body{background:var(--side)} .app{background:var(--bg)} }
+@media (max-width:860px){
+ .side{padding-top:max(10px,env(safe-area-inset-top));padding-left:max(10px,env(safe-area-inset-left))}
+ main{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+ .drawer{padding-top:env(safe-area-inset-top)}
+ .app{flex-direction:column}
+ .side{width:auto;height:auto;position:static;flex-direction:row;overflow-x:auto;padding:10px;gap:4px;align-items:center}
+ .side h3,.conn,.side .co{display:none}
+ .brand{padding:0 8px 0 0}
+ .nav{width:auto;white-space:nowrap}
+ main{padding:18px 14px 40px}
+ .grid2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="side" id="side" aria-label="เมนูหลัก"></nav>
+  <main id="main"><div class="loading">กำลังโหลดข้อมูลจาก Google Sheet…</div></main>
+</div>
+<div id="drawerWrap"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ===================== ค่าคงที่ ===================== */
+const TH_M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const STATUS = {
+  todo:{t:'ยังไม่เริ่ม',bg:'#EEF0F3',c:'#4A5260'}, doing:{t:'กำลังทำ',bg:'#E6EEFD',c:'#1F4BB8'},
+  waiting:{t:'รอคนอื่น',bg:'#FDF0DC',c:'#8A4B00'}, review:{t:'ตรวจสอบ',bg:'#F0E9FB',c:'#5B2BA8'},
+  done:{t:'เสร็จแล้ว',bg:'#E2F5EC',c:'#1E6B48'}
+};
+const PRI = {
+  P1:{t:'ด่วนมาก',bg:'#FDE8E4',c:'#A1260D',bar:'#B8361C'}, P2:{t:'ด่วน',bg:'#FDF0DC',c:'#8A4B00',bar:'#A35C00'},
+  P3:{t:'ปกติ',bg:'#E6EEFD',c:'#1F4BB8',bar:'#2F55E4'}, P4:{t:'ต่ำ',bg:'#EEF0F3',c:'#4A5260',bar:'#6B7380'}
+};
+const REC = {daily:'ทุกวัน', weekly:'ทุกสัปดาห์', monthly:'ทุกเดือน', quarterly:'ทุกไตรมาส', yearly:'ทุกปี'};
+const COLORS = ['#3D63F0','#B5481F','#1E7A55','#C2338A','#6B3FC4','#0E7490','#A35C00','#4A5260','#9A3412','#166534'];
+const CHECK = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+/* ===================== ตัวช่วย ===================== */
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => (n < 10 ? '0' : '') + n;
+const list = s => String(s || '').split(',').map(x => x.trim()).filter(Boolean);
+function parseD(s){ const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? new Date(+m[1], +m[2]-1, +m[3]) : null; }
+function fmtD(d){ return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
+function localToday(){ return fmtD(new Date()); }
+function addDays(s, n){ const d = parseD(s); d.setDate(d.getDate()+n); return fmtD(d); }
+function addMonths(d, n){ const day = d.getDate(); const r = new Date(d.getFullYear(), d.getMonth()+n, 1); r.setDate(Math.min(day, new Date(r.getFullYear(), r.getMonth()+1, 0).getDate())); return r; }
+function mondayOf(s){ const d = parseD(s); d.setDate(d.getDate() - ((d.getDay()+6) % 7)); return fmtD(d); }
+function diffDays(a, b){ return Math.round((parseD(a) - parseD(b)) / 86400000); }
+function shift(s, rec){ if (!parseD(s)) return s || ''; if (rec === 'daily') return addDays(s,1); if (rec === 'weekly') return addDays(s,7); return fmtD(addMonths(parseD(s), rec === 'monthly' ? 1 : rec === 'quarterly' ? 3 : 12)); }
+function nextPeriod(rec, p){
+  if (!p) return '';
+  if (rec === 'daily') return addDays(p,1);
+  if (rec === 'weekly') return addDays(p,7);
+  if (rec === 'monthly') return fmtD(addMonths(parseD(p+'-01'),1)).slice(0,7);
+  if (rec === 'quarterly'){ const m = /^(\d{4})-Q([1-4])$/.exec(p); if (!m) return ''; return +m[2] === 4 ? (+m[1]+1)+'-Q1' : m[1]+'-Q'+(+m[2]+1); }
+  if (rec === 'yearly') return String(+p + 1);
+  return '';
+}
+function periodLabel(p, rec){
+  if (!p) return '';
+  if (rec === 'monthly') return 'งวด ' + TH_M[+p.slice(5,7)-1] + ' ' + (+p.slice(0,4)+543);
+  if (rec === 'quarterly') return 'งวด Q' + p.slice(-1) + '/' + (+p.slice(0,4)+543);
+  if (rec === 'yearly') return 'ปี ' + (+p + 543);
+  const a = parseD(p); if (!a) return p;
+  if (rec === 'weekly'){ const b = parseD(addDays(p,6)); return 'งวด ' + a.getDate() + (a.getMonth() !== b.getMonth() ? ' ' + TH_M[a.getMonth()] : '') + '–' + b.getDate() + ' ' + TH_M[b.getMonth()] + ' ' + (b.getFullYear()+543); }
+  return 'งวด ' + a.getDate() + ' ' + TH_M[a.getMonth()] + ' ' + (a.getFullYear()+543);
+}
+function defaultPeriod(rec){
+  const t = S.today;
+  if (rec === 'monthly') return t.slice(0,7);
+  if (rec === 'quarterly') return t.slice(0,4) + '-Q' + Math.ceil(+t.slice(5,7)/3);
+  if (rec === 'yearly') return t.slice(0,4);
+  if (rec === 'weekly') return mondayOf(t);
+  return t;
+}
+function periodOptions(rec, cur){
+  const t = S.today, y = +t.slice(0,4), out = [];
+  if (rec === 'monthly'){ const base = parseD(t.slice(0,7)+'-01'); for (let i = -12; i <= 6; i++) out.push(fmtD(addMonths(base,i)).slice(0,7)); }
+  if (rec === 'quarterly') for (let yy = y-1; yy <= y+1; yy++) for (let q = 1; q <= 4; q++) out.push(yy+'-Q'+q);
+  if (rec === 'yearly') for (let yy = y-2; yy <= y+3; yy++) out.push(String(yy));
+  if (cur && !out.includes(cur)) out.unshift(cur);
+  return out;
+}
+function fmtDate(s){ const d = parseD(s); if (!d) return '-'; return d.getDate() + ' ' + TH_M[d.getMonth()] + (d.getFullYear() !== +S.today.slice(0,4) ? ' ' + String(d.getFullYear()+543).slice(2) : ''); }
+function parseCk(c){ if (Array.isArray(c)) return c; try { return JSON.parse(c || '[]') || []; } catch(e){ return []; } }
+function personColor(name){ const i = S.data.people.findIndex(p => p.name === name); if (i >= 0) return COLORS[i % COLORS.length]; let h = 0; for (const ch of name) h = (h*31 + ch.charCodeAt(0)) >>> 0; return COLORS[h % COLORS.length]; }
+const av = name => `<span class="av" style="background:${personColor(name)}" title="${esc(name)}">${esc(name.slice(0,2))}</span>`;
+const pill = (o, txt) => `<span class="pill" style="background:${o.bg};color:${o.c}">${esc(txt || o.t)}</span>`;
+const priPill = p => PRI[p] ? pill(PRI[p], p + ' ' + PRI[p].t) : '';
+const perBadge = t => t.type === 'recurring' && t.period ? `<span class="per">${esc(periodLabel(t.period, t.recurrence))}</span>` : '';
+const isLate = t => t.status !== 'done' && t.due && t.due < S.today;
+function store(k, v){ try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch(e){ return null; } }
+
+/* ===================== สถานะของแอป ===================== */
+const S = {
+  data: null, today: localToday(), view: 'list', demo: false, busy: false,
+  f: { q:'', company:'', department:'', assignee:'', priority:'', status:'open', type:'', period:'', tag:'' },
+  tl: null, actor: store('th_actor') || '', draft: null, orig: ''
+};
+
+/* ===================== เรียก Apps Script ===================== */
+// เวอร์ชัน GitHub Pages: ตั้งค่า URL ของ Apps Script ใน config.js
+const API_URL = (window.TASKHUB_API_URL && /^https:\/\/script\.google\.com\/.+\/exec$/.test(window.TASKHUB_API_URL.trim())) ? window.TASKHUB_API_URL.trim() : '';
+function api(fn, ...args){
+  const parse = r => typeof r === 'string' ? JSON.parse(r) : r;
+  if (window.google && google.script && google.script.run){
+    S.mode = 'gas';
+    return new Promise((res, rej) => google.script.run.withSuccessHandler(r => res(parse(r))).withFailureHandler(rej)[fn](...args));
+  }
+  if (API_URL){ S.mode = 'api'; return callApi(fn, args).then(parse); }
+  S.mode = 'demo'; S.demo = true;
+  return new Promise((res, rej) => setTimeout(() => { try { res(parse(Mock[fn](...args))); } catch(e){ rej(e); } }, 150));
+}
+async function callApi(fn, args){
+  let j;
+  try {
+    const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ fn, args, key: store('th_key') || '' }) });
+    j = await r.json();
+  } catch(e){ throw new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ — ตรวจอินเทอร์เน็ต หรือ URL ใน config.js'); }
+  if (!j.ok){
+    if (j.error === 'UNAUTHORIZED'){ store('th_key', ''); showLogin('รหัสเข้าใช้งานไม่ถูกต้อง'); throw new Error('รหัสเข้าใช้งานไม่ถูกต้อง'); }
+    throw new Error(j.error);
+  }
+  return j.result;
+}
+function showLogin(msg){
+  S.data = null; S.draft = null; renderDrawer();
+  document.getElementById('side').innerHTML = '<div class="brand"><div class="logo">T</div>Task Hub</div>';
+  document.getElementById('main').innerHTML = `<form class="card panel" id="login" style="max-width:420px;margin:40px auto;width:100%">
+    <h2>เข้าใช้งาน Task Hub</h2>
+    <div class="hint">ใส่รหัสเข้าใช้งานที่ผู้ดูแลระบบให้มา (ใส่ครั้งเดียว เครื่องนี้จะจำไว้)</div>
+    <div class="fld"><label for="lk">รหัสเข้าใช้งาน</label><input class="in" id="lk" type="password" autocomplete="current-password" required></div>
+    ${msg ? `<div class="late">${esc(msg)}</div>` : ''}
+    <button class="btn pri" type="submit" style="height:44px">เข้าสู่ระบบ</button></form>`;
+  setTimeout(() => { const i = document.getElementById('lk'); if (i) i.focus(); }, 30);
+}
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'login') return;
+  e.preventDefault(); store('th_key', document.getElementById('lk').value.trim());
+  document.getElementById('main').innerHTML = '<div class="loading">กำลังโหลดข้อมูล…</div>'; load();
+});
+async function mutate(fn, args, msg, opts = {}){
+  if (S.busy) return;
+  S.busy = true; renderDrawer();
+  try {
+    const r = await api(fn, ...args, S.actor || S.data.me || '');
+    S.data = r.data; S.today = r.data.today || S.today;
+    if (opts.close) closeDrawer(true);
+    else if (S.draft && r.id && !opts.keep){ const t = S.data.tasks.find(x => x.id === r.id); if (t) openDraft(t); }
+    toast(msg);
+  } catch(e){ toast((e && e.message) || String(e), true); }
+  S.busy = false; render(); renderDrawer();
+}
+let toastT;
+function toast(m, err){ const el = document.getElementById('toast'); el.textContent = m; el.className = 'show' + (err ? ' err' : ''); clearTimeout(toastT); toastT = setTimeout(() => el.className = '', err ? 5000 : 2600); }
+
+/* ===================== กรอง/เรียง ===================== */
+function filtered(ignoreStatus){
+  const f = S.f, q = f.q.trim().toLowerCase();
+  return S.data.tasks.filter(t =>
+    (!f.company || t.company === f.company) &&
+    (!f.department || t.department === f.department) &&
+    (!f.assignee || list(t.assignees).includes(f.assignee)) &&
+    (!f.priority || t.priority === f.priority) &&
+    (!f.type || t.type === f.type) &&
+    (!f.period || t.period === f.period) &&
+    (!f.tag || list(t.tags).includes(f.tag)) &&
+    (ignoreStatus || f.status === 'all' || (f.status === 'open' ? t.status !== 'done' : f.status === 'late' ? isLate(t) : t.status === f.status)) &&
+    (!q || [t.title, t.company, t.department, t.tags, t.assignees, t.description, periodLabel(t.period, t.recurrence)].join(' ').toLowerCase().includes(q))
+  );
+}
+function sortTasks(a){
+  return a.slice().sort((x, y) => (x.status === 'done') - (y.status === 'done') || (x.priority || 'P9').localeCompare(y.priority || 'P9') || (x.due || '9999').localeCompare(y.due || '9999'));
+}
+
+/* ===================== Render หลัก ===================== */
+function render(){
+  if (!S.data) return;
+  const a = document.activeElement, id = a && a.id, pos = a && a.selectionStart;
+  renderSide();
+  const m = document.getElementById('main');
+  m.innerHTML = (S.demo ? '<div class="banner"><b>โหมดตัวอย่าง</b> — ยังไม่ได้เชื่อม Google Sheet ข้อมูลจะหายเมื่อรีเฟรช (เมื่อ Deploy ผ่าน Apps Script จะบันทึกลงชีตจริง)</div>' : '') +
+    (S.view === 'timeline' ? viewTimeline() : S.view === 'follow' ? viewFollow() : viewList());
+  if (id){ const el = document.getElementById(id); if (el && !document.getElementById('drawerWrap').contains(el)){ el.focus(); try { el.setSelectionRange(pos, pos); } catch(e){} } }
+}
+
+function renderSide(){
+  const d = S.data, openFu = d.followUps.filter(f => f.status === 'open').length;
+  const comps = [...new Set(d.tasks.map(t => t.company).filter(Boolean))].sort();
+  const on = (v, extra) => S.view === v && (extra === undefined || extra) ? ' on' : '';
+  document.getElementById('side').innerHTML = `
+    <div class="brand"><div class="logo">T</div>Task Hub</div>
+    <button class="nav${on('list', S.f.type === '' && !S.f.company)}" data-nav="list">งานทั้งหมด</button>
+    <button class="nav${on('timeline')}" data-nav="timeline">Timeline</button>
+    <button class="nav${on('follow')}" data-nav="follow">รอติดตาม ${openFu ? `<span class="n">${openFu}</span>` : ''}</button>
+    <button class="nav${on('list', S.f.type === 'recurring')}" data-nav="recurring">งานต่อเนื่อง / งวดบัญชี</button>
+    <button class="nav${on('list', S.f.type === 'adhoc')}" data-nav="adhoc">งานครั้งเดียว (Ad-hoc)</button>
+    <h3>บริษัท</h3>
+    ${comps.map(c => `<button class="nav co${S.f.company === c ? ' on' : ''}" data-co="${esc(c)}">${esc(c)}</button>`).join('')}
+    <div class="conn">${S.mode === 'api' ? '<button class="nav" data-act="logout" style="padding:4px 0;font-size:12px">ออกจากระบบ</button>' : ''}${S.demo ? '<b><span class="dot" style="background:#E0A33A"></span>โหมดตัวอย่าง</b><div>ยังไม่ได้เชื่อม Google Sheet</div>' : `<b><span class="dot"></span>เชื่อม Google Sheet แล้ว</b><div>โหลดล่าสุด ${new Date().toTimeString().slice(0,5)} น.</div>`}</div>`;
+}
+
+function topBar(title, sub){
+  const people = S.data.people.map(p => p.name);
+  return `<header class="top">
+    <div class="tt"><h1>${esc(title)}</h1><div class="sub">${sub}</div></div>
+    <label class="search"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B7380" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" data-fil="q" placeholder="ค้นหางาน, tag, ผู้รับผิดชอบ, งวด…" value="${esc(S.f.q)}" aria-label="ค้นหา"></label>
+    <select class="btn" id="actor" aria-label="ฉันคือ"><option value="">ฉันคือ: (เลือกชื่อ)</option>${people.map(n => `<option ${n === S.actor ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
+    <button class="btn" data-act="reload" title="โหลดข้อมูลล่าสุดจากชีต">↻</button>
+    <button class="btn pri" data-act="new">+ สร้างงานใหม่</button>
+  </header>`;
+}
+
+function filterBar(){
+  const d = S.data, f = S.f;
+  const uniq = arr => [...new Set(arr.filter(Boolean))].sort();
+  const comps = uniq(d.tasks.map(t => t.company).concat(d.companies.map(c => c.company)));
+  const depts = uniq(d.tasks.filter(t => !f.company || t.company === f.company).map(t => t.department)
+    .concat(d.companies.filter(c => !f.company || c.company === f.company).map(c => c.department)));
+  const people = uniq(d.people.map(p => p.name).concat(...d.tasks.map(t => list(t.assignees))));
+  const tags = uniq([].concat(...d.tasks.map(t => list(t.tags))));
+  const pers = {}; d.tasks.forEach(t => { if (t.period) pers[t.period] = t.recurrence; });
+  const perKeys = Object.keys(pers).sort().reverse();
+  const sel = (k, label, opts) => `<select class="btn" data-fil="${k}" aria-label="${label}"><option value="">${label}: ทั้งหมด</option>${opts.map(o => { const [v, t] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}" ${f[k] === v ? 'selected' : ''}>${esc(t)}</option>`; }).join('')}</select>`;
+  return `<div class="filters">
+    ${sel('company', 'บริษัท', comps)}
+    ${sel('department', 'หน่วยงาน', depts)}
+    ${sel('assignee', 'ผู้รับผิดชอบ', people)}
+    ${sel('priority', 'ความเร่งด่วน', Object.keys(PRI).map(k => [k, k + ' ' + PRI[k].t]))}
+    ${sel('period', 'งวด', perKeys.map(p => [p, periodLabel(p, pers[p])]))}
+    ${sel('tag', 'Tag', tags)}
+    <select class="btn" data-fil="status" aria-label="สถานะ">
+      <option value="open" ${f.status === 'open' ? 'selected' : ''}>สถานะ: ยังไม่เสร็จ</option>
+      <option value="all" ${f.status === 'all' ? 'selected' : ''}>สถานะ: ทั้งหมด</option>
+      <option value="late" ${f.status === 'late' ? 'selected' : ''}>สถานะ: เกินกำหนด</option>
+      ${Object.keys(STATUS).map(k => `<option value="${k}" ${f.status === k ? 'selected' : ''}>สถานะ: ${STATUS[k].t}</option>`).join('')}
+    </select>
+    ${Object.values(f).some((v, i) => v && Object.keys(f)[i] !== 'status') || f.status !== 'open' ? '<button class="btn sm" data-act="clear">ล้างตัวกรอง</button>' : ''}
+    <div class="seg" role="group" aria-label="ประเภทงาน" style="margin-left:auto">
+      ${[['', 'ทั้งหมด'], ['recurring', '↻ ต่อเนื่อง'], ['adhoc', '⚡ ครั้งเดียว']].map(([v, t]) => `<button class="${f.type === v ? 'on' : ''}" data-type="${v}">${t}</button>`).join('')}
+    </div>
+  </div>`;
+}
+
+/* ---------- หน้า: งานทั้งหมด ---------- */
+function viewList(){
+  const d = S.data, f = S.f;
+  const base = d.tasks.filter(t => !f.company || t.company === f.company);
+  const open = base.filter(t => t.status !== 'done');
+  const fuOpen = d.followUps.filter(x => x.status === 'open' && base.some(t => t.id === x.taskId));
+  const rows = sortTasks(filtered());
+  const title = f.type === 'recurring' ? 'งานต่อเนื่อง / งวดบัญชี' : f.type === 'adhoc' ? 'งานครั้งเดียว (Ad-hoc)' : 'งานทั้งหมด';
+  const sub = (f.company ? esc(f.company) : 'ทุกบริษัท') + ' · แสดง ' + rows.length + ' งาน';
+
+  const kpi = (label, n, color, act) => `<button class="kpi card" data-act="${act}"><div>${label}</div><div style="color:${color}">${n}</div></button>`;
+  const html = [];
+  html.push(topBar(title, sub));
+  html.push(`<section class="kpis" aria-label="สรุป">
+    ${kpi('งานที่ยังไม่เสร็จ', open.length, 'var(--ink)', 'k-open')}
+    ${kpi('P1 ด่วนมาก', open.filter(t => t.priority === 'P1').length, '#A1260D', 'k-p1')}
+    ${kpi('รอติดตาม (รอคนอื่น)', fuOpen.length, '#8A4B00', 'k-fu')}
+    ${kpi('เกินกำหนด', open.filter(isLate).length, '#A1260D', 'k-late')}
+  </section>`);
+  html.push(filterBar());
+
+  html.push(`<div class="card scroll"><table class="t"><thead><tr>
+    <th scope="col" style="width:46px"><span class="sr" style="position:absolute;left:-9999px">เสร็จ</span></th>
+    <th scope="col" style="width:30%">งาน / งวด / Tags</th><th scope="col" style="width:16%">บริษัท · หน่วยงาน</th>
+    <th scope="col" style="width:11%">ประเภท</th><th scope="col" style="width:11%">ความเร่งด่วน</th>
+    <th scope="col" style="width:10%">สถานะ</th><th scope="col" style="width:8%">ผู้รับผิดชอบ</th>
+    <th scope="col" style="width:8%">กำหนดส่ง</th><th scope="col" style="width:7%">คืบหน้า</th></tr></thead><tbody>
+    ${rows.length ? rows.map(rowHtml).join('') : `<tr><td colspan="9" class="empty">ไม่พบงานตามตัวกรองนี้</td></tr>`}
+  </tbody></table></div>`);
+
+  // แผง: รอติดตาม + งานต่อเนื่องรอบถัดไป
+  const fus = fuOpen.slice().sort((a, b) => a.since.localeCompare(b.since)).slice(0, 5);
+  const rec = open.filter(t => t.type === 'recurring').sort((a, b) => (a.due || '9').localeCompare(b.due || '9')).slice(0, 5);
+  html.push(`<div class="panels">
+    <section class="card panel"><h2>รอติดตาม — งานที่รอคนอื่น</h2>
+      ${fus.length ? fus.map(fuLine).join('') : '<div class="small">ไม่มีรายการที่รออยู่</div>'}
+      ${fuOpen.length > 5 ? `<button class="btn sm" data-nav="follow" style="align-self:flex-start">ดูทั้งหมด ${fuOpen.length} รายการ</button>` : ''}
+    </section>
+    <section class="card panel"><h2>งานต่อเนื่อง — ที่ต้องทำถัดไป</h2>
+      ${rec.length ? rec.map(t => { const dd = parseD(t.due); return `<div class="li" data-open="${esc(t.id)}" style="cursor:pointer">
+        <div class="datebox">${dd ? `<b>${dd.getDate()}</b>${TH_M[dd.getMonth()]}` : '-'}</div>
+        <div class="grow"><div class="b">${esc(t.title)} ${perBadge(t)}</div><div class="small">↻ ${esc(REC[t.recurrence] || '')} · ${esc(t.company)}${t.department ? ' · ' + esc(t.department) : ''}</div></div>
+        ${priPill(t.priority)}</div>`; }).join('') : '<div class="small">ยังไม่มีงานต่อเนื่อง</div>'}
+    </section></div>`);
+  return html.join('');
+}
+
+function rowHtml(t){
+  const done = t.status === 'done', st = STATUS[t.status] || STATUS.todo, pct = Math.max(0, Math.min(100, +t.progress || 0));
+  return `<tr data-open="${esc(t.id)}" class="${done ? 'isdone' : ''}">
+    <td><button class="ck${done ? ' on' : ''}" data-act="complete" data-id="${esc(t.id)}" ${done ? 'disabled' : ''} aria-label="ทำเสร็จแล้ว: ${esc(t.title)}" title="กดเมื่อทำเสร็จ">${CHECK}</button></td>
+    <th scope="row"><button class="ttl" data-open="${esc(t.id)}">${esc(t.title)}</button>
+      <div class="tags">${perBadge(t)}${list(t.tags).map(g => `<span class="tag">${esc(g)}</span>`).join('')}</div></th>
+    <td><div>${esc(t.company || '-')}</div><div class="small">${esc(t.department)}</div></td>
+    <td>${t.type === 'recurring' ? `<div>↻ ต่อเนื่อง</div><div class="small">${esc(REC[t.recurrence] || '')}</div>` : '<div>⚡ ครั้งเดียว</div><div class="small">Ad-hoc</div>'}</td>
+    <td>${priPill(t.priority)}</td>
+    <td>${pill(isLate(t) ? {bg:'#FDE8E4', c:'#A1260D'} : st, isLate(t) ? 'เกินกำหนด' : st.t)}</td>
+    <td><div class="avs">${list(t.assignees).map(av).join('') || '<span class="small">-</span>'}</div></td>
+    <td class="${isLate(t) ? 'late' : ''}">${fmtDate(t.due)}</td>
+    <td><div class="small" style="color:var(--ink)">${pct}%</div><div class="bar"><i style="width:${pct}%;${done ? 'background:#1E8A5A' : ''}"></i></div></td>
+  </tr>`;
+}
+
+function fuLine(f){
+  const t = S.data.tasks.find(x => x.id === f.taskId) || {title: '(งานถูกลบ)'};
+  const days = Math.max(0, diffDays(S.today, f.since || S.today));
+  const overdue = f.nextRemind && f.nextRemind < S.today;
+  return `<div class="li"><div class="grow"><div class="b">รอ: ${esc(f.waitingFor)}</div>
+    <div class="small">งาน: <a href="#" data-open="${esc(t.id || '')}">${esc(t.title)}</a> · ติดตามโดย ${esc(f.followedBy || '-')} · รอมา ${days} วัน${overdue ? ' · <span class="late">เลยเวลาเตือน</span>' : f.nextRemind ? ' · เตือนครั้งถัดไป ' + fmtDate(f.nextRemind) : ''}</div></div>
+    <button class="btn sm" data-act="remind" data-id="${esc(f.id)}" ${f.email ? '' : 'title="ยังไม่ได้ใส่อีเมล"'}>ส่งเตือน</button>
+    <button class="btn sm" data-act="received" data-id="${esc(f.id)}">ได้รับแล้ว</button></div>`;
+}
+
+/* ---------- หน้า: Timeline ---------- */
+function viewTimeline(){
+  const days = 28, start = S.tl || mondayOf(S.today), end = addDays(start, days - 1);
+  const pct = n => (n / days * 100).toFixed(3) + '%';
+  const tasks = sortTasks(filtered()).filter(t => {
+    const s = t.start || t.due, e = t.due || t.start;
+    return s && e && !(e < start || s > end);
+  });
+  const hidden = filtered().filter(t => !t.start && !t.due).length;
+  const groups = {};
+  tasks.forEach(t => (groups[t.company || '(ไม่ระบุบริษัท)'] = groups[t.company || '(ไม่ระบุบริษัท)'] || []).push(t));
+  const weeks = [0, 1, 2, 3].map(i => { const a = parseD(addDays(start, i*7)), b = parseD(addDays(start, i*7+6)); return `${a.getDate()}${a.getMonth() !== b.getMonth() ? ' ' + TH_M[a.getMonth()] : ''}–${b.getDate()} ${TH_M[b.getMonth()]}`; });
+  const ti = diffDays(S.today, start);
+  const sa = parseD(start), ea = parseD(end);
+
+  const rowsHtml = Object.keys(groups).sort().map(g => `<div class="ggrp">${esc(g)}</div>` + groups[g].map(t => {
+    let s = t.start || t.due, e = t.due || t.start; if (e < s) [s, e] = [e, s];
+    const cutL = s < start, cutR = e > end;
+    const l = Math.max(0, diffDays(s, start)), r = Math.min(days - 1, diffDays(e, start));
+    const p = PRI[t.priority] || PRI.P3, wait = t.status === 'waiting', dn = t.status === 'done';
+    const narrow = (r - l + 1) / days < 0.24;
+    const label = (cutL ? '← ' : '') + (dn ? '✓ ' : '') + (wait ? 'รอคนอื่น · ' : '') + (t.period ? periodLabel(t.period, t.recurrence) + ' · ' : '') + (+t.progress || 0) + '% · ส่ง ' + fmtDate(t.due) + (cutR ? ' →' : '');
+    return `<div class="grow-row"><div class="glab">${list(t.assignees).slice(0, 1).map(av).join('').replace('margin-left:-6px', '')}<button class="nm" data-open="${esc(t.id)}" title="${esc(t.title)}">${esc(t.title)}</button>${t.type === 'recurring' ? '<span class="small">↻</span>' : ''}</div>
+      <div class="trk"><button class="gb${wait ? ' wait' : ''}${dn ? ' dn' : ''}" data-open="${esc(t.id)}" style="left:${pct(l)};width:${pct(r - l + 1)};background:${p.bar}" title="${esc(t.title + ' — ' + label)}" aria-label="${esc(t.title + ' — ' + label)}">${narrow ? '' : esc(label)}</button>
+      ${narrow ? (r < days * 0.6 ? `<span class="gl" style="left:calc(${pct(r + 1)} + 6px)">${esc(label)}</span>` : `<span class="gl" style="right:calc(${pct(days - l)} + 6px)">${esc(label)}</span>`) : ''}</div></div>`;
+  }).join('')).join('');
+
+  return topBar('Timeline', `${sa.getDate()} ${TH_M[sa.getMonth()]} ${sa.getFullYear()+543} – ${ea.getDate()} ${TH_M[ea.getMonth()]} ${ea.getFullYear()+543} · จัดกลุ่มตามบริษัท`) +
+    `<div class="filters"><button class="btn" data-act="tl-prev">‹ ก่อนหน้า</button><button class="btn" data-act="tl-today">วันนี้</button><button class="btn" data-act="tl-next">ถัดไป ›</button></div>` +
+    filterBar() +
+    `<div class="legend">${Object.keys(PRI).map(k => `<span><i class="sw" style="background:${PRI[k].bar}"></i>${k} ${PRI[k].t}</span>`).join('')}
+      <span><i class="sw" style="border:2px dashed #A35C00"></i>รอคนอื่น</span><span><i class="sw" style="background:#2F55E4;opacity:.45"></i>เสร็จแล้ว</span></div>
+    <div class="card scroll"><div class="gantt">
+      <div class="grow-row" style="background:#FAFBFC;min-height:42px"><div class="glab small" style="font-weight:600">งาน</div>
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));font-size:12px;font-weight:600;color:var(--mute)">${weeks.map(w => `<div style="padding:12px;border-right:1px solid var(--line2)">${w}</div>`).join('')}</div></div>
+      <div style="position:relative">
+        ${ti >= 0 && ti < days ? `<div class="today" style="left:calc(290px + (100% - 290px) * ${((ti + .5) / days).toFixed(4)})"></div>` : ''}
+        ${rowsHtml || '<div class="empty">ไม่มีงานในช่วงเวลานี้</div>'}
+      </div></div></div>
+    <div class="small">คลิกที่แถบหรือชื่องานเพื่อเปิดแก้ไข${hidden ? ` · มี ${hidden} งานที่ยังไม่ได้ใส่วันที่ จึงไม่แสดงในไทม์ไลน์` : ''}</div>`;
+}
+
+/* ---------- หน้า: รอติดตาม ---------- */
+function viewFollow(){
+  const d = S.data;
+  const inScope = f => { const t = d.tasks.find(x => x.id === f.taskId); return !S.f.company || (t && t.company === S.f.company); };
+  const open = d.followUps.filter(f => f.status === 'open' && inScope(f)).sort((a, b) => (a.nextRemind || '').localeCompare(b.nextRemind || ''));
+  const rec = d.followUps.filter(f => f.status === 'received' && inScope(f)).sort((a, b) => (b.receivedAt || '').localeCompare(a.receivedAt || '')).slice(0, 10);
+  return topBar('รอติดตาม', 'รายการที่เรารอเอกสาร/คำตอบจากคนอื่น · ใส่อีเมลไว้ ระบบส่งเตือนให้อัตโนมัติตามรอบ') +
+    `<section class="card panel"><h2>กำลังรอ (${open.length})</h2>${open.length ? open.map(fuLine).join('') : '<div class="small">ไม่มีรายการที่รออยู่ 🎉</div>'}</section>
+     <section class="card panel"><h2>ได้รับแล้วล่าสุด</h2>${rec.length ? rec.map(f => { const t = d.tasks.find(x => x.id === f.taskId) || {}; return `<div class="li"><div class="grow"><div>${esc(f.waitingFor)}</div><div class="small">งาน: ${esc(t.title || '-')} · ได้รับ ${esc(f.receivedAt || '')}</div></div></div>`; }).join('') : '<div class="small">ยังไม่มี</div>'}</section>`;
+}
+
+/* ===================== Drawer: รายละเอียดงาน ===================== */
+function blankTask(){
+  const rec = S.f.type === 'recurring';
+  return { id:'', title:'', company: S.f.company || '', department: S.f.department || '', type: rec ? 'recurring' : 'adhoc',
+    recurrence: rec ? 'monthly' : 'none', period: rec ? defaultPeriod('monthly') : '', priority:'P3', status:'todo',
+    assignees: S.actor || '', watchers:'', start: S.today, due:'', progress:'0', tags:'', description:'', checklist: [] };
+}
+function openDraft(t){
+  S.draft = Object.assign({}, t, { checklist: parseCk(t.checklist).map(i => ({t: i.t, d: !!i.d})) });
+  S.orig = JSON.stringify(S.draft);
+}
+function closeDrawer(force){
+  if (!force && S.draft && JSON.stringify(S.draft) !== S.orig && !confirm('ยังไม่ได้บันทึกการแก้ไข ปิดเลยไหม?')) return;
+  S.draft = null; renderDrawer();
+}
+
+function renderDrawer(){
+  const w = document.getElementById('drawerWrap');
+  if (!S.draft){ w.innerHTML = ''; return; }
+  const body = w.querySelector('.dbody'), sc = body ? body.scrollTop : 0;
+  const a = document.activeElement, aid = a && w.contains(a) ? a.id : '', pos = a && a.selectionStart;
+  w.innerHTML = `<div class="scrim" data-act="close"></div><aside class="drawer" role="dialog" aria-modal="true" aria-label="รายละเอียดงาน">${drawerHtml()}</aside>`;
+  const nb = w.querySelector('.dbody'); if (nb) nb.scrollTop = sc;
+  if (aid){ const el = document.getElementById(aid); if (el){ el.focus(); try { el.setSelectionRange(pos, pos); } catch(e){} } }
+}
+
+function drawerHtml(){
+  const d = S.draft, isNew = !d.id, D = S.data, busy = S.busy ? 'disabled' : '';
+  const uniq = arr => [...new Set(arr.filter(Boolean))].sort();
+  const comps = uniq(D.companies.map(c => c.company).concat(D.tasks.map(t => t.company)));
+  const depts = uniq(D.companies.filter(c => !d.company || c.company === d.company).map(c => c.department).concat(D.tasks.filter(t => t.company === d.company).map(t => t.department)));
+  const people = uniq(D.people.map(p => p.name).concat(list(d.assignees), list(d.watchers)));
+  const fus = isNew ? [] : D.followUps.filter(f => f.taskId === d.id);
+  const acts = isNew ? [] : D.activity.filter(x => x.taskId === d.id).slice().reverse();
+  const ck = d.checklist, ckDone = ck.filter(i => i.d).length;
+  const chips = field => people.map(n => `<button type="button" class="chip${list(d[field]).includes(n) ? ' on' : ''}" data-act="toggle" data-field="${field}" data-v="${esc(n)}">${av(n)}${esc(n)}</button>`).join('');
+  const per = d.type === 'recurring' ? (d.recurrence === 'daily' || d.recurrence === 'weekly'
+      ? `<input class="in" type="date" id="d-period" data-f="period" value="${esc(d.period)}">`
+      : `<select class="in" id="d-period" data-f="period">${periodOptions(d.recurrence, d.period).map(p => `<option value="${p}" ${p === d.period ? 'selected' : ''}>${esc(periodLabel(p, d.recurrence))}</option>`).join('')}</select>`) : '';
+
+  return `<div class="dhead">
+    <div style="display:flex;gap:8px;align-items:center">
+      <div class="small" style="flex:1">${isNew ? 'สร้างงานใหม่' : esc(d.company || '') + (d.department ? ' / ' + esc(d.department) : '')}</div>
+      <button class="btn sm" data-act="close" aria-label="ปิด">✕</button>
+    </div>
+    <input class="ttlin" id="d-title" data-f="title" value="${esc(d.title)}" placeholder="ชื่องาน เช่น ปิดงบประจำเดือน" aria-label="ชื่องาน">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      ${priPill(d.priority)} ${pill(STATUS[d.status] || STATUS.todo)} ${d.type === 'recurring' ? `<span class="pill" style="background:#EEF0F3;color:#3A414C">↻ ${esc(REC[d.recurrence] || '')}</span> ${perBadge(d)}` : '<span class="pill" style="background:#EEF0F3;color:#3A414C">⚡ ครั้งเดียว</span>'}
+      ${d.due ? `<span class="small ${isLate(d) ? 'late' : ''}">กำหนดส่ง ${fmtDate(d.due)}${d.status !== 'done' ? (isLate(d) ? ' · เกินมา ' + diffDays(S.today, d.due) + ' วัน' : ' · อีก ' + diffDays(d.due, S.today) + ' วัน') : ''}</span>` : ''}
+      ${d.status === 'done' && d.completedAt ? `<span class="small">เสร็จเมื่อ ${esc(d.completedAt)}${d.completedBy ? ' โดย ' + esc(d.completedBy) : ''}</span>` : ''}
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">
+      ${!isNew && d.status !== 'done' ? `<button class="btn ok" data-act="d-complete" ${busy}>${CHECK} ทำเสร็จแล้ว</button>` : ''}
+      ${!isNew && d.status === 'done' ? `<button class="btn" data-act="d-reopen" ${busy}>เปิดงานอีกครั้ง</button>` : ''}
+      <button class="btn pri" data-act="d-save" ${busy}>${S.busy ? 'กำลังบันทึก…' : isNew ? 'สร้างงาน' : 'บันทึก'}</button>
+      ${!isNew ? `<button class="btn danger" data-act="d-delete" ${busy} style="margin-left:auto">ลบงาน</button>` : ''}
+    </div>
+  </div>
+  <div class="dbody">
+    <section class="sec">
+      <div class="grid2">
+        <div class="fld"><label for="d-company">บริษัท</label><input class="in" id="d-company" data-f="company" list="dl-co" value="${esc(d.company)}" placeholder="เลือกหรือพิมพ์ใหม่"><datalist id="dl-co">${comps.map(c => `<option value="${esc(c)}">`).join('')}</datalist></div>
+        <div class="fld"><label for="d-dept">หน่วยงาน</label><input class="in" id="d-dept" data-f="department" list="dl-dp" value="${esc(d.department)}" placeholder="เลือกหรือพิมพ์ใหม่"><datalist id="dl-dp">${depts.map(c => `<option value="${esc(c)}">`).join('')}</datalist></div>
+        <div class="fld"><span class="lbl">ประเภทงาน</span><div class="seg">
+          <button type="button" class="${d.type === 'recurring' ? 'on' : ''}" data-act="dtype" data-v="recurring" style="flex:1">↻ ต่อเนื่อง / ประจำ</button>
+          <button type="button" class="${d.type !== 'recurring' ? 'on' : ''}" data-act="dtype" data-v="adhoc" style="flex:1">⚡ ครั้งเดียว</button></div></div>
+        <div class="fld"><label for="d-status">สถานะ</label><select class="in" id="d-status" data-f="status">${Object.keys(STATUS).map(k => `<option value="${k}" ${d.status === k ? 'selected' : ''}>${STATUS[k].t}</option>`).join('')}</select></div>
+        ${d.type === 'recurring' ? `
+        <div class="fld"><label for="d-rec">รอบการทำซ้ำ</label><select class="in" id="d-rec" data-f="recurrence">${Object.keys(REC).map(k => `<option value="${k}" ${d.recurrence === k ? 'selected' : ''}>${REC[k]}</option>`).join('')}</select></div>
+        <div class="fld"><label for="d-period">งวดของงานนี้</label>${per}</div>
+        <div class="hint" style="grid-column:1/-1">เมื่อกด "ทำเสร็จแล้ว" ระบบจะสร้างงานรอบถัดไปให้อัตโนมัติ — งวดถัดไป: <b>${esc(periodLabel(nextPeriod(d.recurrence, d.period), d.recurrence) || '-')}</b>, กำหนดส่ง ${fmtDate(shift(d.due, d.recurrence))}</div>` : ''}
+        <div class="fld" style="grid-column:1/-1"><span class="lbl">ความเร่งด่วน</span><div class="pris">${Object.keys(PRI).map(k => `<button type="button" data-act="pri" data-v="${k}" style="color:${PRI[k].c};${d.priority === k ? `background:${PRI[k].bg};border:2px solid ${PRI[k].c}` : ''}">${k} ${PRI[k].t}</button>`).join('')}</div></div>
+        <div class="fld"><label for="d-start">วันเริ่ม</label><input class="in" type="date" id="d-start" data-f="start" value="${esc(d.start)}"></div>
+        <div class="fld"><label for="d-due">กำหนดส่ง</label><input class="in" type="date" id="d-due" data-f="due" value="${esc(d.due)}"></div>
+        <div class="fld"><label for="d-prog">ความคืบหน้า <span id="d-prog-v">${+d.progress || 0}%</span></label><input type="range" id="d-prog" data-f="progress" min="0" max="100" step="5" value="${+d.progress || 0}"></div>
+        <div class="fld"><label for="d-tags">Tags (คั่นด้วย ,)</label><input class="in" id="d-tags" data-f="tags" value="${esc(d.tags)}" placeholder="เช่น ภาษี, บัญชี"></div>
+      </div>
+    </section>
+    <section class="sec">
+      <div class="fld"><span class="lbl">ผู้รับผิดชอบ (Assign)</span><div class="chips">${chips('assignees') || '<span class="small">เพิ่มรายชื่อคนในแท็บ People ของชีต</span>'}</div></div>
+      <div class="fld"><span class="lbl">ผู้เกี่ยวข้อง (รับรู้ / ร่วมติดตาม)</span><div class="chips">${chips('watchers')}</div></div>
+    </section>
+    <section class="sec">
+      <div class="fld"><label for="d-desc">รายละเอียด</label><textarea class="in" id="d-desc" data-f="description" rows="3" placeholder="รายละเอียดงาน, ลิงก์เอกสาร…">${esc(d.description)}</textarea></div>
+    </section>
+    <section class="sec">
+      <div style="display:flex;justify-content:space-between"><h3>ขั้นตอนย่อย (Checklist)</h3><span class="small">${ckDone} / ${ck.length} เสร็จ</span></div>
+      ${ck.map((i, n) => `<div class="ckl${i.d ? ' d' : ''}"><input type="checkbox" id="ck${n}" data-act="ck-toggle" data-i="${n}" ${i.d ? 'checked' : ''}><label for="ck${n}"><span>${esc(i.t)}</span></label><button class="x" data-act="ck-del" data-i="${n}" aria-label="ลบขั้นตอน">×</button></div>`).join('')}
+      <div style="display:flex;gap:8px"><input class="in" id="ck-new" placeholder="เพิ่มขั้นตอน แล้วกด Enter" aria-label="เพิ่มขั้นตอน"><button class="btn" data-act="ck-add">เพิ่ม</button></div>
+    </section>
+    ${isNew ? '<div class="hint">บันทึกงานก่อน แล้วจะเพิ่มรายการรอติดตามและความคิดเห็นได้</div>' : `
+    <section class="sec">
+      <h3>รอติดตาม (Follow-up)</h3>
+      ${fus.map(f => `<div class="fu${f.status === 'received' ? ' rec' : ''}"><div class="grow"><div style="font-weight:600">${f.status === 'received' ? '✓ ' : ''}รอ: ${esc(f.waitingFor)}</div>
+        <div class="small">${f.email ? esc(f.email) + ' · ' : 'ยังไม่มีอีเมล · '}เริ่มรอ ${fmtDate(f.since)} (${Math.max(0, diffDays(S.today, f.since || S.today))} วัน)${f.status === 'open' ? ' · เตือนทุก ' + esc(f.intervalDays) + ' วัน · ครั้งถัดไป ' + fmtDate(f.nextRemind) : ' · ได้รับ ' + esc(f.receivedAt)}${f.note ? '<br>' + esc(f.note) : ''}</div></div>
+        ${f.status === 'open' ? `<button class="btn sm warn" data-act="remind" data-id="${esc(f.id)}" ${busy}>ส่งเตือนตอนนี้</button><button class="btn sm" data-act="received" data-id="${esc(f.id)}" ${busy}>ได้รับแล้ว</button>` : ''}</div>`).join('')}
+      <div class="grid2">
+        <div class="fld"><label for="fu-w">รอใคร / รออะไร</label><input class="in" id="fu-w" placeholder="เช่น ใบกำกับภาษีจากฝ่ายจัดซื้อ"></div>
+        <div class="fld"><label for="fu-e">อีเมลผู้ที่รอ (สำหรับส่งเตือน)</label><input class="in" id="fu-e" type="email" placeholder="name@company.com"></div>
+        <div class="fld"><label for="fu-i">เตือนทุกกี่วัน</label><input class="in" id="fu-i" type="number" min="1" value="2"></div>
+        <div class="fld"><label for="fu-n">หมายเหตุ</label><input class="in" id="fu-n" placeholder="(ไม่บังคับ)"></div>
+      </div>
+      <button class="btn" data-act="fu-add" ${busy} style="align-self:flex-start">+ เพิ่มรายการรอ</button>
+    </section>
+    <section class="sec">
+      <h3>ความเคลื่อนไหว</h3>
+      <div style="display:flex;gap:8px"><input class="in" id="cm" placeholder="เขียนความคิดเห็น / อัปเดตงาน แล้วกด Enter" aria-label="ความคิดเห็น"><button class="btn" data-act="comment" ${busy}>ส่ง</button></div>
+      ${acts.map(x => `<div class="act">${av(x.user && !x.user.includes('@') ? x.user : '?')}<div><b>${esc(x.user || 'ไม่ระบุ')}</b> ${esc(x.text)}<div class="small">${esc(x.time)}</div></div></div>`).join('') || '<div class="small">ยังไม่มี</div>'}
+    </section>`}
+  </div>`;
+}
+
+/* ===================== Events ===================== */
+document.addEventListener('click', e => {
+  if (!S.data) return;
+  const nav = e.target.closest('[data-nav]');
+  if (nav){ const v = nav.dataset.nav; S.f.company = ''; S.f.type = v === 'recurring' ? 'recurring' : v === 'adhoc' ? 'adhoc' : '';
+    S.view = ['timeline', 'follow'].includes(v) ? v : 'list'; render(); window.scrollTo(0, 0); return; }
+  const co = e.target.closest('[data-co]');
+  if (co){ S.f.company = S.f.company === co.dataset.co ? '' : co.dataset.co; S.f.department = ''; if (S.view === 'follow') S.view = 'list'; render(); return; }
+  const ty = e.target.closest('[data-type]');
+  if (ty){ S.f.type = ty.dataset.type; render(); return; }
+
+  const el = e.target.closest('[data-act]');
+  if (el){ e.preventDefault(); return act(el.dataset.act, el); }
+  const op = e.target.closest('[data-open]');
+  if (op && op.dataset.open){ e.preventDefault(); const t = S.data.tasks.find(x => x.id === op.dataset.open); if (t){ openDraft(t); renderDrawer(); } }
+});
+
+function act(a, el){
+  const d = S.draft, id = el.dataset.id;
+  switch (a){
+    case 'new': openDraft(blankTask()); renderDrawer(); setTimeout(() => { const t = document.getElementById('d-title'); if (t) t.focus(); }, 30); break;
+    case 'reload': load(); break;
+    case 'logout': if (confirm('ออกจากระบบบนเครื่องนี้?')){ store('th_key', ''); showLogin(); } break;
+    case 'clear': S.f = { q:'', company:'', department:'', assignee:'', priority:'', status:'open', type: S.f.type, period:'', tag:'' }; render(); break;
+    case 'k-open': S.f.status = 'open'; S.f.priority = ''; S.view = 'list'; render(); break;
+    case 'k-p1': S.f.status = 'open'; S.f.priority = 'P1'; S.view = 'list'; render(); break;
+    case 'k-fu': S.view = 'follow'; render(); break;
+    case 'k-late': S.f.status = 'late'; S.f.priority = ''; S.view = 'list'; render(); break;
+    case 'complete': { const t = S.data.tasks.find(x => x.id === id);
+      mutate('completeTask', [id], '✓ ปิดงาน "' + t.title + '" แล้ว' + (t.type === 'recurring' ? ' — สร้างรอบถัดไปให้แล้ว' : '')); break; }
+    case 'remind': mutate('remindNow', [id], 'ส่งอีเมลเตือนแล้ว', {keep: true}); break;
+    case 'received': mutate('resolveFollowUp', [id], 'บันทึกว่าได้รับแล้ว', {keep: true}); break;
+    case 'tl-prev': S.tl = addDays(S.tl || mondayOf(S.today), -14); render(); break;
+    case 'tl-next': S.tl = addDays(S.tl || mondayOf(S.today), 14); render(); break;
+    case 'tl-today': S.tl = null; render(); break;
+    case 'close': closeDrawer(); break;
+    case 'pri': d.priority = el.dataset.v; renderDrawer(); break;
+    case 'dtype': d.type = el.dataset.v;
+      if (d.type === 'recurring'){ if (!REC[d.recurrence]) d.recurrence = 'monthly'; if (!d.period) d.period = defaultPeriod(d.recurrence); }
+      renderDrawer(); break;
+    case 'toggle': { const L = list(d[el.dataset.field]), v = el.dataset.v; d[el.dataset.field] = (L.includes(v) ? L.filter(x => x !== v) : L.concat(v)).join(','); renderDrawer(); break; }
+    case 'ck-toggle': d.checklist[+el.dataset.i].d = !d.checklist[+el.dataset.i].d; autoProgress(); renderDrawer(); break;
+    case 'ck-del': d.checklist.splice(+el.dataset.i, 1); autoProgress(); renderDrawer(); break;
+    case 'ck-add': addCk(); break;
+    case 'd-save': saveDraft(); break;
+    case 'd-complete': d.status = 'done'; saveDraft('✓ ทำเสร็จแล้ว' + (d.type === 'recurring' ? ' — สร้างงานงวดถัดไปให้แล้ว' : '')); break;
+    case 'd-reopen': d.status = 'doing'; saveDraft('เปิดงานอีกครั้งแล้ว'); break;
+    case 'd-delete': if (confirm('ลบงาน "' + d.title + '" ใช่ไหม? (ลบออกจากชีตด้วย)')) mutate('deleteTask', [d.id], 'ลบงานแล้ว', {close: true}); break;
+    case 'fu-add': { const w = document.getElementById('fu-w').value.trim(); if (!w) return toast('ใส่ว่ารอใคร / รออะไร ก่อน', true);
+      mutate('saveFollowUp', [{ taskId: d.id, waitingFor: w, email: document.getElementById('fu-e').value.trim(), intervalDays: document.getElementById('fu-i').value || '2', note: document.getElementById('fu-n').value.trim() }], 'เพิ่มรายการรอติดตามแล้ว', {keep: true}); break; }
+    case 'comment': { const v = document.getElementById('cm').value.trim(); if (v) mutate('addComment', [d.id, v], 'บันทึกความคิดเห็นแล้ว', {keep: true}); break; }
+  }
+}
+function autoProgress(){ const c = S.draft.checklist; if (c.length && S.draft.status !== 'done') S.draft.progress = String(Math.round(c.filter(i => i.d).length / c.length * 100)); }
+function addCk(){ const i = document.getElementById('ck-new'); const v = i.value.trim(); if (!v) return; S.draft.checklist.push({t: v, d: false}); autoProgress(); renderDrawer(); const n = document.getElementById('ck-new'); if (n) n.focus(); }
+function saveDraft(msg){
+  const d = S.draft;
+  if (!d.title.trim()) return toast('ใส่ชื่องานก่อน', true);
+  if (d.start && d.due && d.due < d.start) return toast('กำหนดส่งต้องไม่ก่อนวันเริ่ม', true);
+  if (d.type === 'recurring' && !d.period) return toast('เลือกงวดของงานนี้ก่อน', true);
+  const payload = Object.assign({}, d, { title: d.title.trim(), tags: list(d.tags).join(','), checklist: JSON.stringify(d.checklist) });
+  mutate('saveTask', [payload], msg || (d.id ? 'บันทึกแล้ว' : 'สร้างงานแล้ว'));
+}
+
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.fil === 'q'){ S.f.q = t.value; render(); return; }
+  if (t.dataset.f && S.draft){
+    S.draft[t.dataset.f] = t.value;
+    if (t.dataset.f === 'progress'){ const v = document.getElementById('d-prog-v'); if (v) v.textContent = t.value + '%'; }
+  }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'actor'){ S.actor = t.value; store('th_actor', t.value); return; }
+  if (t.dataset.fil && t.dataset.fil !== 'q'){ S.f[t.dataset.fil] = t.value; if (t.dataset.fil === 'company') S.f.department = ''; render(); return; }
+  if (t.dataset.f && S.draft){
+    const f = t.dataset.f;
+    if (f === 'recurrence') S.draft.period = defaultPeriod(t.value);
+    if (f === 'period' && S.draft.recurrence === 'weekly' && t.value) S.draft.period = mondayOf(t.value);
+    if (f === 'status' && t.value === 'done') S.draft.progress = '100';
+    if (['recurrence', 'period', 'status', 'company', 'due', 'start'].includes(f)) renderDrawer();
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && S.draft) closeDrawer();
+  if (e.key === 'Enter' && e.target.id === 'ck-new'){ e.preventDefault(); addCk(); }
+  if (e.key === 'Enter' && e.target.id === 'cm'){ e.preventDefault(); act('comment', e.target); }
+});
+
+/* ===================== โหลดข้อมูล ===================== */
+async function load(){
+  if (API_URL && !store('th_key')) return showLogin();
+  try {
+    const r = await api('getData');
+    S.data = r; S.today = r.today || localToday();
+    if (!S.actor && r.me){ const p = r.people.find(x => x.email && x.email.toLowerCase() === r.me.toLowerCase()); if (p){ S.actor = p.name; store('th_actor', p.name); } }
+    render();
+  } catch(e){
+    if (API_URL && !store('th_key')) return;
+    document.getElementById('main').innerHTML = `<div class="card panel"><h2>โหลดข้อมูลไม่สำเร็จ</h2><div>${esc(e.message || e)}</div><div class="hint">ตรวจว่ารันฟังก์ชัน setup() ใน Apps Script แล้ว และสิทธิ์การเข้าถึงชีตถูกต้อง</div></div>`;
+  }
+}
+
+/* ===================== โหมดตัวอย่าง (เมื่อเปิดไฟล์นอก Apps Script) ===================== */
+const Mock = (() => {
+  const T = localToday(), d = n => addDays(T, n), ym = T.slice(0, 7);
+  const prevM = fmtD(addMonths(parseD(ym + '-01'), -1)).slice(0, 7);
+  const now = () => localToday() + ' ' + new Date().toTimeString().slice(0, 5);
+  const uid = p => p + Math.random().toString(36).slice(2, 12);
+  const db = {
+    people: ['สมชาย', 'วิภา', 'ธนา', 'นภา', 'มานพ'].map((n, i) => ({ name: n, email: '', company: ['บ.สยามเทค', 'บ.กรีนฟู้ด', 'บ.เอเชียโลจิสติกส์', 'บ.สยามเทค', 'บ.กรีนฟู้ด'][i] })),
+    companies: [['บ.สยามเทค', 'ฝ่ายไอที'], ['บ.สยามเทค', 'การตลาด'], ['บ.กรีนฟู้ด', 'ฝ่ายบัญชี'], ['บ.กรีนฟู้ด', 'ฝ่ายขาย'], ['บ.กรีนฟู้ด', 'ฝ่าย QA'], ['บ.เอเชียโลจิสติกส์', 'ฝ่ายอาคาร'], ['บ.เอเชียโลจิสติกส์', 'บริการลูกค้า']].map(([c, dp]) => ({ company: c, department: dp })),
+    tasks: [], followUps: [], activity: []
+  };
+  const log = (taskId, user, text) => db.activity.push({ time: now(), taskId, user: user || '', text });
+  [
+    { title: 'ปิดงบการเงินประจำเดือน', company: 'บ.กรีนฟู้ด', department: 'ฝ่ายบัญชี', type: 'recurring', recurrence: 'monthly', period: prevM, priority: 'P1', status: 'doing', assignees: 'วิภา', start: d(-3), due: d(3), progress: '33', tags: 'บัญชี,ปิดงบ', checklist: '[{"t":"กระทบยอดธนาคาร","d":true},{"t":"บันทึกค่าเสื่อม","d":false},{"t":"ส่งงบให้ผู้บริหาร","d":false}]' },
+    { title: 'ยื่นภาษี ภ.ง.ด.53', company: 'บ.กรีนฟู้ด', department: 'ฝ่ายบัญชี', type: 'recurring', recurrence: 'monthly', period: prevM, priority: 'P2', status: 'waiting', assignees: 'วิภา,มานพ', start: d(-2), due: d(6), progress: '30', tags: 'ภาษี,บัญชี' },
+    { title: 'ต่อสัญญาเช่าระบบ ERP', company: 'บ.สยามเทค', department: 'ฝ่ายไอที', type: 'recurring', recurrence: 'yearly', period: String(+ym.slice(0, 4) + 1), priority: 'P1', status: 'doing', assignees: 'สมชาย', start: d(-10), due: d(3), progress: '60', tags: 'สัญญา,IT' },
+    { title: 'รายงานยอดขายประจำสัปดาห์', company: 'บ.กรีนฟู้ด', department: 'ฝ่ายขาย', type: 'recurring', recurrence: 'weekly', period: mondayOf(d(-7)), priority: 'P3', status: 'todo', assignees: 'มานพ', start: d(0), due: d(1), progress: '0', tags: 'รายงาน' },
+    { title: 'แก้ไขข้อร้องเรียนลูกค้า #2291', company: 'บ.เอเชียโลจิสติกส์', department: 'บริการลูกค้า', type: 'adhoc', priority: 'P1', status: 'doing', assignees: 'วิภา', start: d(-4), due: d(-1), progress: '40', tags: 'ลูกค้า,CS' },
+    { title: 'ตรวจรับงานติดตั้งกล้อง CCTV', company: 'บ.เอเชียโลจิสติกส์', department: 'ฝ่ายอาคาร', type: 'adhoc', priority: 'P2', status: 'waiting', assignees: 'ธนา', watchers: 'สมชาย', start: d(1), due: d(7), progress: '80', tags: 'ผู้รับเหมา,อาคาร', description: 'ตรวจรับการติดตั้งกล้อง CCTV 24 จุด ที่คลังสินค้าบางนา' },
+    { title: 'จัดงานสัมมนาลูกค้า Q1', company: 'บ.สยามเทค', department: 'การตลาด', type: 'adhoc', priority: 'P3', status: 'todo', assignees: 'นภา,ธนา', start: d(20), due: d(60), progress: '15', tags: 'Event,การตลาด' }
+  ].forEach(s => {
+    const t = Object.assign({ recurrence: 'none', period: '', watchers: '', description: '', checklist: '[]', completedAt: '', completedBy: '' }, s);
+    t.id = uid('T'); t.seriesId = t.id; t.createdAt = now(); t.updatedAt = now();
+    db.tasks.push(t); log(t.id, 'ระบบ', 'สร้างงานตัวอย่าง');
+    if (t.title.includes('CCTV')) db.followUps.push({ id: uid('F'), taskId: t.id, waitingFor: 'ใบเสนอราคาจาก บ.ไทยซีซีทีวี', email: '', followedBy: 'ธนา', since: d(-3), nextRemind: d(1), intervalDays: '2', status: 'open', note: '', receivedAt: '' });
+    if (t.title.includes('ภ.ง.ด.53')) db.followUps.push({ id: uid('F'), taskId: t.id, waitingFor: 'ใบกำกับภาษีจากฝ่ายจัดซื้อ', email: '', followedBy: 'วิภา', since: d(-6), nextRemind: d(-1), intervalDays: '2', status: 'open', note: '', receivedAt: '' });
+  });
+  const snap = () => JSON.parse(JSON.stringify({ tasks: db.tasks, followUps: db.followUps, activity: db.activity.slice(-1500), people: db.people, companies: db.companies, me: '', today: localToday() }));
+  const R = id => JSON.stringify({ data: snap(), id });
+  function finish(t, actor){
+    t.status = 'done'; t.progress = '100'; t.completedAt = now(); t.completedBy = actor || '';
+    if (t.type !== 'recurring' || !REC[t.recurrence]) return null;
+    const series = t.seriesId || t.id, np = nextPeriod(t.recurrence, t.period);
+    if (np && db.tasks.some(x => x.id !== t.id && (x.seriesId || x.id) === series && x.period === np)) return null;
+    const n = Object.assign({}, t, { id: uid('T'), seriesId: series, period: np, status: 'todo', progress: '0', start: shift(t.start, t.recurrence), due: shift(t.due, t.recurrence),
+      checklist: JSON.stringify(parseCk(t.checklist).map(i => ({ t: i.t, d: false }))), createdAt: now(), updatedAt: now(), completedAt: '', completedBy: '' });
+    db.tasks.push(n); return n;
+  }
+  const fu = id => { const f = db.followUps.find(x => x.id === id); if (!f) throw new Error('ไม่พบรายการรอนี้'); return f; };
+  return {
+    getData: () => JSON.stringify(snap()),
+    saveTask(task, actor){
+      const old = db.tasks.find(x => x.id === task.id), t = Object.assign({}, old || {}, task);
+      if (!t.id){ t.id = uid('T'); t.createdAt = now(); }
+      if (!t.seriesId) t.seriesId = t.id;
+      if (t.type !== 'recurring'){ t.type = 'adhoc'; t.recurrence = 'none'; t.period = ''; }
+      t.updatedAt = now();
+      const became = t.status === 'done' && (!old || old.status !== 'done');
+      const next = became ? finish(t, actor) : null;
+      if (t.status !== 'done'){ t.completedAt = ''; t.completedBy = ''; }
+      if (old) Object.assign(old, t); else db.tasks.push(t);
+      log(t.id, actor, old ? 'แก้ไขงาน' : 'สร้างงาน');
+      if (became) log(t.id, actor, 'ทำเสร็จแล้ว ✓');
+      if (next) log(next.id, actor, 'สร้างงานรอบใหม่อัตโนมัติ ' + periodLabel(next.period, next.recurrence));
+      return R(t.id);
+    },
+    completeTask(id, actor){
+      const t = db.tasks.find(x => x.id === id); if (!t) throw new Error('ไม่พบงาน');
+      if (t.status !== 'done'){ const n = finish(t, actor); log(id, actor, 'ทำเสร็จแล้ว ✓'); if (n) log(n.id, actor, 'สร้างงานรอบใหม่อัตโนมัติ ' + periodLabel(n.period, n.recurrence)); }
+      return R(id);
+    },
+    deleteTask(id, actor){ db.tasks = db.tasks.filter(x => x.id !== id); db.followUps = db.followUps.filter(x => x.taskId !== id); log(id, actor, 'ลบงาน'); return R(''); },
+    saveFollowUp(f, actor){
+      const n = Object.assign({ id: uid('F'), status: 'open', since: localToday(), followedBy: actor || '', receivedAt: '' }, f);
+      n.nextRemind = addDays(localToday(), +n.intervalDays || 2); db.followUps.push(n); log(n.taskId, actor, 'เพิ่มรายการรอ: ' + n.waitingFor); return R(n.taskId);
+    },
+    resolveFollowUp(id, actor){ const f = fu(id); f.status = 'received'; f.receivedAt = now(); log(f.taskId, actor, 'ได้รับแล้ว: ' + f.waitingFor); return R(f.taskId); },
+    remindNow(id, actor){ const f = fu(id); if (!f.email) throw new Error('ยังไม่ได้ใส่อีเมลของคนที่เรารออยู่'); f.nextRemind = addDays(localToday(), +f.intervalDays || 2); log(f.taskId, actor, '(โหมดตัวอย่าง) จำลองการส่งอีเมลเตือน ' + f.email); return R(f.taskId); },
+    addComment(taskId, text, actor){ log(taskId, actor, '💬 ' + text); return R(taskId); }
+  };
+})();
+
+load();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
